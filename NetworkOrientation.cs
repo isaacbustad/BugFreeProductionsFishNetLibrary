@@ -15,30 +15,20 @@ namespace BugFreeProductions.Networking
         #region Vars
         [SerializeField] protected float threshold = 0.001f;
 
-        // Last position sent to the server
-        protected Vector3 lastSentPosition;
-
-        // Delta of client that has not yet been applied
-        protected OrientationData pendingDelta;
-
-        // If there are any un applied Deltas
-        protected bool hasPendingDelta = false;
-
         // Target position an object will move to
-        protected Vector3 targetPosition = Vector3.zero;
+        [SerializeField] protected Transform visualTf = null;
 
         // Type of behaviour server or client
         protected List<NetworkOrientationHandler> nohs = new List<NetworkOrientationHandler>();
 
-
-        [SerializeField] private OrientationReconciliation orientationReconciliation;
+        // visual correction 
+        private OrientationReconciliation orientationReconciliation = null;
 
 
         [SerializeField] private Rigidbody rb = null;
-
-
-    
         #endregion Vars
+
+
 
         #region Lifecycle
         
@@ -60,6 +50,14 @@ namespace BugFreeProductions.Networking
                 nohs.Add(new NetworkServerOrientationHandler(this));
             }
         }
+
+        protected virtual void Start()
+        {
+            if(visualTf != null)
+            {
+                orientationReconciliation = new OrientationReconciliation(visualTf, transform);
+            }
+        }
         
         #endregion Lifecycle
 
@@ -67,6 +65,15 @@ namespace BugFreeProductions.Networking
 
 
         #region Methods
+        protected virtual void LateUpdate()
+        {
+            if(orientationReconciliation != null)
+            {
+                // call late update functions in the Reconciliation script
+                orientationReconciliation.LateUpdate();
+            }
+        }
+
         // Public wrapper method called by your server validation logic
         public void SendServerCorrection(uint aServerTick, NetworkConnection conn, byte[] correctionPayload)
         {
