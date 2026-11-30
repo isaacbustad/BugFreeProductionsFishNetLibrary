@@ -99,6 +99,7 @@ namespace BugFreeProductions.Networking
             // 2. Push state into reconciliation for smooth visual interpolation
             if (no.OrientationReconciliation != null)
             {
+                Debug.Log("Orientation Reconciliation found");
                 // Pull velocity from Rigidbody if available, otherwise zero
                 Vector3 currentVelocity = (rb != null) ? rb.linearVelocity : Vector3.zero;
                 float tickDuration = (no.TimeManager != null) ? (float)no.TimeManager.TickDelta : 0.05f;
