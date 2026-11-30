@@ -24,7 +24,13 @@ namespace BugFreeProductions.Networking
         #region FishNet Overrides
         public override void OnStartClient()
         {
-            base.OnStartClient();
+            base.OnStartClient();          
+            UpdatePhysicsState();
+        }
+
+        public override void OnStartServer()
+        {
+            base.OnStartServer();
             UpdatePhysicsState();
         }
 
@@ -46,27 +52,12 @@ namespace BugFreeProductions.Networking
         #region Physics State Management
         private void UpdatePhysicsState()
         {
-            // 1. The server is always authoritative and must simulate physics.
-            if (base.IsServerInitialized)
-            {
-                rb.isKinematic = false;
-                rb.useGravity = true;
-                return;
-            }
 
-            // 2. If this client owns the object, enable local physics simulation.
-            if (base.IsOwner)
-            {
-                rb.isKinematic = false;
-                rb.useGravity = true;
-            }
-            // 3. If this client is a non-owner, disable local physics 
-            // so it stays kinematic and doesn't fight the spline interpolation updater.
-            else
-            {
-                rb.isKinematic = true;
-                rb.useGravity = false;
-            }
+            // Pure clients only run local physics if they own the object; non-owners stay kinematic.
+            bool simulateLocally = base.IsOwner;
+            rb.isKinematic = !simulateLocally;
+            rb.useGravity = simulateLocally;
+
         }
         #endregion Physics State Management
     }
